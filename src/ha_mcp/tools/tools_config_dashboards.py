@@ -479,10 +479,12 @@ def register_config_dashboard_tools(mcp: Any, client: Any, **kwargs: Any) -> Non
     ) -> dict[str, Any]:
         """Create or update a dashboard. url_path must contain a hyphen.
 
+        IMPORTANT: Call ha_get_tool_guide("dashboard") first for mode selection guidance,
+        transform examples, index shifting warnings, and modern best practices.
         Modes: config (full replacement/new), python_transform (recommended for edits),
         jq_transform (legacy, needs jq binary). Only one mode at a time.
         Use config_hash from ha_config_get_dashboard for transforms (optimistic locking).
-        Use ha_get_dashboard_guide() for structure docs, ha_get_card_types() for card reference."""
+        Also: ha_get_dashboard_guide() for structure, ha_get_card_types() for card reference."""
         try:
             # Validate url_path contains hyphen
             if "-" not in url_path:

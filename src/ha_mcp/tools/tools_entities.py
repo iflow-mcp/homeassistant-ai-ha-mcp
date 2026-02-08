@@ -358,7 +358,8 @@ def register_entity_tools(mcp: Any, client: Any, **kwargs: Any) -> None:
         """Update entity registry properties (area, name, icon, enabled, hidden, aliases, labels, expose_to).
 
         Bulk operations (list of entity_ids): only labels and expose_to supported.
-        label_operation: 'set' (replace), 'add', or 'remove'. Use ha_rename_entity() to change entity_id."""
+        label_operation: 'set' (replace), 'add', or 'remove'. Use ha_rename_entity() to change entity_id.
+        Call ha_get_tool_guide("entity") for bulk operation details, label examples, and expose_to reference."""
         try:
             # Parse entity_id - determine if bulk operation
             entity_ids: list[str]

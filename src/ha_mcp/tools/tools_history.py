@@ -148,7 +148,9 @@ def register_history_tools(mcp: Any, client: Any, **kwargs: Any) -> None:
     ) -> dict[str, Any]:
         """Retrieve state change history for entities (last ~10 days from recorder).
 
-        For long-term trends (>10 days), use ha_get_statistics() instead."""
+        start_time accepts relative formats: '24h', '7d', '2w'.
+        For long-term trends (>10 days), use ha_get_statistics() instead.
+        Call ha_get_tool_guide("history") for detailed usage and time format reference."""
         try:
             # Parse entity_ids - handle string, list, or comma-separated
             if isinstance(entity_ids, str):
@@ -383,7 +385,8 @@ def register_history_tools(mcp: Any, client: Any, **kwargs: Any) -> None:
         """Retrieve long-term statistics for entities with state_class attribute.
 
         Returns pre-aggregated data (mean, min, max, sum, state, change) beyond recorder retention.
-        Only entities with state_class (measurement, total, total_increasing) are supported."""
+        Only entities with state_class (measurement, total, total_increasing) are supported.
+        Call ha_get_tool_guide("history") for statistic type definitions and time format reference."""
         try:
             # Parse entity_ids
             if isinstance(entity_ids, str):

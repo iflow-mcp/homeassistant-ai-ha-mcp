@@ -110,8 +110,10 @@ def register_config_script_tools(mcp: Any, client: Any, **kwargs: Any) -> None:
     ) -> dict[str, Any]:
         """Create or update a script. Config must include 'sequence' or 'use_blueprint'.
 
+        IMPORTANT: Call ha_get_tool_guide("script") first for examples, field details,
+        and critical warnings about native actions vs templates.
         Optional: alias, description, icon, mode (single/restart/queued/parallel), max, fields.
-        Use ha_get_domain_docs("script") for configuration details and examples."""
+        Also: ha_get_domain_docs("script") for HA action/sequence reference."""
         try:
             # Parse JSON config if provided as string
             try:

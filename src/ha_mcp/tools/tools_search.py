@@ -122,7 +122,8 @@ def register_search_tools(mcp, client, **kwargs):
         group_by_domain: bool | str = False,
     ) -> dict[str, Any]:
         """Search entities with fuzzy matching. Use domain_filter with empty query to list a domain.
-        Call ha_get_overview() first to understand available domains and areas."""
+        Call ha_get_overview() first to understand available domains and areas.
+        Call ha_get_tool_guide("search") for search tips, workflow, and advanced patterns."""
         # Coerce boolean parameter that may come as string from XML-style calls
         group_by_domain_bool = coerce_bool_param(group_by_domain, "group_by_domain", default=False) or False
 

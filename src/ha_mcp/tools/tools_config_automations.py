@@ -290,10 +290,11 @@ def register_config_automation_tools(mcp: Any, client: Any, **kwargs: Any) -> No
     ) -> dict[str, Any]:
         """Create or update an automation. Omit identifier to create new.
 
+        IMPORTANT: Call ha_get_tool_guide("automation") first for required fields, examples,
+        and critical warnings about native vs template usage.
         Required fields: alias, trigger, action (or use_blueprint with path+input).
         Optional: description, condition, mode (single/restart/queued/parallel), max, variables.
-        Use ha_get_domain_docs("automation") for trigger/condition/action types and examples.
-        Prefer native conditions over templates (state, numeric_state, sun, time)."""
+        Also: ha_get_domain_docs("automation") for HA trigger/condition/action reference."""
         try:
             # Parse JSON config if provided as string
             try:
