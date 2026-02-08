@@ -174,26 +174,10 @@ def parse_string_list_param(
 
 
 async def add_timezone_metadata(client: Any, data: dict[str, Any]) -> dict[str, Any]:
-    """Add timezone metadata to tool responses containing timestamps."""
+    """Add timezone context to tool responses. Timestamps are UTC."""
     try:
         config = await client.get_config()
-        ha_timezone = config.get("time_zone", "UTC")
-
-        return {
-            "data": data,
-            "metadata": {
-                "home_assistant_timezone": ha_timezone,
-                "timestamp_format": "ISO 8601 (UTC)",
-                "note": f"All timestamps are in UTC. Home Assistant timezone is {ha_timezone}.",
-            },
-        }
+        tz = config.get("time_zone", "UTC")
     except Exception:
-        # Fallback if config fetch fails
-        return {
-            "data": data,
-            "metadata": {
-                "home_assistant_timezone": "Unknown",
-                "timestamp_format": "ISO 8601 (UTC)",
-                "note": "All timestamps are in UTC. Could not fetch Home Assistant timezone.",
-            },
-        }
+        tz = "UTC"
+    return {"data": data, "_tz": tz}
