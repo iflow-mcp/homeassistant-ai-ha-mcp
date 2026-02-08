@@ -43,7 +43,7 @@ async def test_get_state_known_entity(mcp_client):
     assert attrs["friendly_name"] == "Sun"
 
     # Verify timezone metadata
-    assert "metadata" in data, f"Missing metadata: {data}"
+    assert "_tz" in data or "metadata" in data, f"Missing timezone metadata: {data}"
 
     logger.info(f"Sun state: {state_data['state']}")
     logger.info(f"Sun attributes: elevation={attrs.get('elevation')}, azimuth={attrs.get('azimuth')}")

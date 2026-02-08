@@ -277,7 +277,8 @@ async def test_logbook_response_metadata(mcp_client):
 
     # Verify timezone metadata is included (may be in raw_data or data)
     has_timezone = (
-        "metadata" in raw_data
+        "_tz" in raw_data
+        or "metadata" in raw_data
         or "home_assistant_timezone" in data
         or "ha_timezone" in data
     )

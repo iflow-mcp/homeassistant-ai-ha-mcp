@@ -290,13 +290,11 @@ class TestSystemTools:
         assert "system_info" in data, "Missing 'system_info' field"
         system_info = data["system_info"]
 
-        # Verify expected fields in system_info
+        # Verify expected fields in system_info (always present at any detail level)
         expected_fields = [
             "version",
             "location_name",
             "time_zone",
-            "components",
-            "components_loaded",
         ]
 
         for field in expected_fields:
@@ -306,17 +304,18 @@ class TestSystemTools:
         logger.info(f"Home Assistant version: {system_info.get('version')}")
         logger.info(f"Location: {system_info.get('location_name')}")
         logger.info(f"Timezone: {system_info.get('time_zone')}")
-        logger.info(f"Components loaded: {system_info.get('components_loaded')}")
 
-        # Verify components list is non-empty
-        components = system_info.get("components", [])
-        assert len(components) > 0, "Should have at least some components loaded"
+        # components and components_loaded are only included at "full" detail level
+        if "components" in system_info:
+            components = system_info["components"]
+            assert len(components) > 0, "Should have at least some components loaded"
+            logger.info(f"Components loaded: {system_info.get('components_loaded')}")
 
-        # Verify some essential components are present
-        essential_components = ["homeassistant", "automation", "script"]
-        for component in essential_components:
-            if component not in components:
-                logger.warning(f"Expected component '{component}' not found")
+            # Verify some essential components are present
+            essential_components = ["homeassistant", "automation", "script"]
+            for component in essential_components:
+                if component not in components:
+                    logger.warning(f"Expected component '{component}' not found")
 
         logger.info("Get system overview test completed successfully")
 
