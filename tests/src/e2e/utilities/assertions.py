@@ -42,7 +42,6 @@ def assert_mcp_success(result, operation_name: str = "operation"):
     # Some tools return success in the top level, others in data.success
     success_indicators = [
         data.get("success") is True,
-        data.get("success") is True,
         # If no explicit success field but has data and no error, consider success
         (data.get("error") is None and data.get("success") is None and len(data) > 1),
         # Bulk operations success: has operational data without explicit success field

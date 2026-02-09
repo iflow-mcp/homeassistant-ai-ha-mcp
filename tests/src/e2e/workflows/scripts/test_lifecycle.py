@@ -1089,9 +1089,7 @@ async def test_script_search_and_discovery(mcp_client):
                 {"query": "script", "domain_filter": "script", "limit": 10},
             )
 
-                        data = (
-                search_data
-            )
+            data = search_data
 
             if data.get("success") and data.get("results"):
                 results = data.get("results", [])

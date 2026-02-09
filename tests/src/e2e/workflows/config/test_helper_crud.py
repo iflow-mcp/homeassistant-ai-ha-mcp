@@ -32,8 +32,8 @@ async def wait_for_entity_registration(mcp_client, entity_id: str, timeout: int 
         attempt += 1
         result = await mcp_client.call_tool("ha_get_state", {"entity_id": entity_id})
         data = parse_mcp_result(result)
-        # Check if 'data' key exists (not 'success' key)
-        success = 'data' in data and data['data'] is not None
+        # Check if entity state exists (not an error response)
+        success = data is not None and "state" in data
 
         # Log every attempt with full details
         elapsed = time.time() - start_time
@@ -940,7 +940,7 @@ class TestScheduleCRUD:
         async def check_schedule_exists():
             result = await mcp_client.call_tool("ha_get_state", {"entity_id": entity_id})
             data = parse_mcp_result(result)
-                    if 'data' in data and data['data'] is not None:
+            if data is not None:
                 state = data.get("state")
                 return state in ["on", "off"]
             return False
@@ -956,7 +956,7 @@ class TestScheduleCRUD:
             {"entity_id": entity_id},
         )
         state_data = parse_mcp_result(state_result)
-            if state_data is not None:
+        if state_data is not None:
             state_value = state_data.get("state")
             logger.info(f"Schedule state: {state_value}")
 
