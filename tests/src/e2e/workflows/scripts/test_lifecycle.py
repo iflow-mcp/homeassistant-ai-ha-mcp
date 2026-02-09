@@ -549,7 +549,7 @@ class TestScriptOrchestration:
 
             # Check for template syntax in first step
             first_step = sequence[0]
-            message_template = first_step.get("message", "")
+            message_template = first_step.get("data", {}).get("message", "")
             assert "{{" in message_template and "}}" in message_template, (
                 f"Template syntax missing: {message_template}"
             )

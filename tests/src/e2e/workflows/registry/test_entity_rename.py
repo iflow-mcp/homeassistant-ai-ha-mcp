@@ -192,7 +192,6 @@ class TestEntityRename:
             "ha_get_state",
             {"entity_id": new_entity_id}
         )
-        state_data = parse_mcp_result(state_result)
         assert state_data is not None, f"Failed to get new entity state: {state_data}"
 
         # Note: The friendly_name might be set in registry, actual display may vary
@@ -553,7 +552,6 @@ class TestRenameEntityAndDevice:
             "ha_get_state",
             {"entity_id": new_entity_id}
         )
-        state_data = parse_mcp_result(state_result)
         assert state_data is not None, f"New entity not found: {state_data}"
 
         # 4. CLEANUP
