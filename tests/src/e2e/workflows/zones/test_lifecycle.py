@@ -468,7 +468,7 @@ async def test_zone_search_discovery(mcp_client):
             )
 
             data = (
-                search_data.get("data", {}) if search_data.get("data") else search_data
+                search_data
             )
 
             if data.get("success") and data.get("results"):

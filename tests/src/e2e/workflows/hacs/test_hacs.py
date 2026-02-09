@@ -31,10 +31,7 @@ def extract_hacs_data(raw_result) -> dict:
 
     This helper extracts the actual data dict.
     """
-    parsed = parse_mcp_result(raw_result)
-    if isinstance(parsed, dict) and "data" in parsed and isinstance(parsed["data"], dict):
-        return parsed["data"]
-    return parsed
+    return parse_mcp_result(raw_result)
 
 
 def is_hacs_unavailable(data: dict) -> tuple[bool, str]:

@@ -184,8 +184,8 @@ class TestHaListFilesTool:
             inner_func = registered_func.__wrapped__ if hasattr(registered_func, '__wrapped__') else registered_func
             result = await inner_func(path="www/")
 
-            assert result["data"]["success"] is False
-            assert "MCP_TOOLS_NOT_INSTALLED" in result["data"]["error_code"]
+            assert result["success"] is False
+            assert "MCP_TOOLS_NOT_INSTALLED" in result["error_code"]
 
     @pytest.mark.asyncio
     async def test_calls_service_when_mcp_tools_installed(self):
@@ -228,7 +228,7 @@ class TestHaListFilesTool:
                 {"path": "www/", "pattern": "*.css"},
                 return_response=True,
             )
-            assert result["data"]["success"] is True
+            assert result["success"] is True
 
 
 class TestHaReadFileTool:
@@ -263,8 +263,8 @@ class TestHaReadFileTool:
             inner_func = registered_func.__wrapped__ if hasattr(registered_func, '__wrapped__') else registered_func
             result = await inner_func(path="configuration.yaml")
 
-            assert result["data"]["success"] is False
-            assert "MCP_TOOLS_NOT_INSTALLED" in result["data"]["error_code"]
+            assert result["success"] is False
+            assert "MCP_TOOLS_NOT_INSTALLED" in result["error_code"]
 
 
 class TestHaWriteFileTool:
@@ -299,8 +299,8 @@ class TestHaWriteFileTool:
             inner_func = registered_func.__wrapped__ if hasattr(registered_func, '__wrapped__') else registered_func
             result = await inner_func(path="www/test.css", content=".test { color: red; }")
 
-            assert result["data"]["success"] is False
-            assert "MCP_TOOLS_NOT_INSTALLED" in result["data"]["error_code"]
+            assert result["success"] is False
+            assert "MCP_TOOLS_NOT_INSTALLED" in result["error_code"]
 
     @pytest.mark.asyncio
     async def test_calls_service_with_all_params(self):
@@ -353,7 +353,7 @@ class TestHaWriteFileTool:
                 },
                 return_response=True,
             )
-            assert result["data"]["success"] is True
+            assert result["success"] is True
 
 
 class TestHaDeleteFileTool:
@@ -388,8 +388,8 @@ class TestHaDeleteFileTool:
             inner_func = registered_func.__wrapped__ if hasattr(registered_func, '__wrapped__') else registered_func
             result = await inner_func(path="www/test.css", confirm=False)
 
-            assert result["data"]["success"] is False
-            assert "not confirmed" in result["data"]["error"].lower()
+            assert result["success"] is False
+            assert "not confirmed" in result["error"].lower()
             # Service should not have been called
             client.call_service.assert_not_called()
 
@@ -434,4 +434,4 @@ class TestHaDeleteFileTool:
                 {"path": "www/test.css"},
                 return_response=True,
             )
-            assert result["data"]["success"] is True
+            assert result["success"] is True

@@ -42,9 +42,9 @@ def assert_mcp_success(result, operation_name: str = "operation"):
     # Some tools return success in the top level, others in data.success
     success_indicators = [
         data.get("success") is True,
-        data.get("data", {}).get("success") is True,
+        data.get("success") is True,
         # If no explicit success field but has data and no error, consider success
-        ("data" in data and data.get("error") is None and data.get("success") is None),
+        (data.get("error") is None and data.get("success") is None and len(data) > 1),
         # Bulk operations success: has operational data without explicit success field
         (
             data.get("success") is None
@@ -62,7 +62,7 @@ def assert_mcp_success(result, operation_name: str = "operation"):
     ]
 
     if not any(success_indicators):
-        error_msg = data.get("error") or data.get("data", {}).get(
+        error_msg = data.get("error") or data.get(
             "error", "Unknown error"
         )
         suggestions = data.get("suggestions", [])
@@ -123,7 +123,7 @@ def assert_entity_state(
             f"Failed to get state for {entity_id}: {state_data.get('error')}"
         )
 
-    actual_state = state_data.get("data", {}).get("state", "unknown")
+    actual_state = state_data.get("state", "unknown")
 
     if actual_state != expected_state:
         raise AssertionError(
@@ -150,7 +150,7 @@ def assert_entity_attribute(
             f"Failed to get state for {entity_id}: {state_data.get('error')}"
         )
 
-    attributes = state_data.get("data", {}).get("attributes", {})
+    attributes = state_data.get("attributes", {})
 
     if attribute_name not in attributes:
         raise AssertionError(f"Entity {entity_id} missing attribute '{attribute_name}'")

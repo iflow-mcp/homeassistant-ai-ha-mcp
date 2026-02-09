@@ -50,7 +50,7 @@ class TestCallService:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            current_state = state_data.get("data", {}).get("state")
+            current_state = state_data.get("state")
             logger.info(f"Light state after turn_on: {current_state}")
             assert current_state == "on", f"Light should be on: {current_state}"
 
@@ -82,7 +82,7 @@ class TestCallService:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            current_state = state_data.get("data", {}).get("state")
+            current_state = state_data.get("state")
             logger.info(f"Light state after turn_off: {current_state}")
             assert current_state == "off", f"Light should be off: {current_state}"
 
@@ -96,7 +96,7 @@ class TestCallService:
             {"entity_id": test_light_entity},
         )
         initial_data = parse_mcp_result(initial_result)
-        initial_state = initial_data.get("data", {}).get("state", "unknown")
+        initial_state = initial_data.get("state", "unknown")
         logger.info(f"Initial light state: {initial_state}")
 
         # Toggle the light
@@ -119,7 +119,7 @@ class TestCallService:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            new_state = state_data.get("data", {}).get("state")
+            new_state = state_data.get("state")
             logger.info(f"Light state after toggle: {new_state}")
             # State should be opposite of initial
             if initial_state == "on":
@@ -154,7 +154,7 @@ class TestCallService:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            attrs = state_data.get("data", {}).get("attributes", {})
+            attrs = state_data.get("attributes", {})
             if "brightness" in attrs:
                 # brightness_pct 50 = brightness ~128
                 brightness = attrs.get("brightness", 0)
@@ -288,10 +288,7 @@ class TestCallService:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if not results:
             pytest.skip("No scene entities available for testing")
@@ -407,7 +404,7 @@ async def test_call_service_input_boolean_toggle(mcp_client, cleanup_tracker):
     )
     state_data = parse_mcp_result(state_result)
     if state_data.get("success"):
-        current_state = state_data.get("data", {}).get("state")
+        current_state = state_data.get("state")
         logger.info(f"Input boolean state after toggle: {current_state}")
         assert current_state == "on", f"Should be on after toggle from off: {current_state}"
 

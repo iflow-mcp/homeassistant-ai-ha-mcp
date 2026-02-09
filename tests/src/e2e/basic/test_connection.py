@@ -26,12 +26,11 @@ async def test_simple_connection(mcp_client):
     data = assert_mcp_success(result, "Get state request")
 
     # Verify we got state data
-    state_data = data.get("data", {})
-    assert "state" in state_data, f"Missing state in data: {state_data}"
-    assert "entity_id" in state_data, f"Missing entity_id in data: {state_data}"
+    assert "state" in data, f"Missing state in data: {data}"
+    assert "entity_id" in data, f"Missing entity_id in data: {data}"
 
-    logger.info(f"✅ Entity: {state_data.get('entity_id')}")
-    logger.info(f"✅ State: {state_data.get('state')}")
+    logger.info(f"✅ Entity: {data.get('entity_id')}")
+    logger.info(f"✅ State: {data.get('state')}")
     logger.info("✅ Simple connection test completed successfully")
 
 
@@ -68,7 +67,7 @@ async def test_entity_search(mcp_client):
     data = assert_mcp_success(result, "Entity search")
 
     # Use specialized search assertion utility
-    search_data = data.get("data", data)  # Handle nested data structure
+    search_data = data
     assert_search_results(
         search_data, min_results=0
     )  # Allow 0 results in test environment

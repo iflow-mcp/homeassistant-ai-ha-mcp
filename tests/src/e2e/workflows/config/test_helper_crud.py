@@ -43,7 +43,7 @@ async def wait_for_entity_registration(mcp_client, entity_id: str, timeout: int 
         )
 
         if success:
-            state = data.get("data", {}).get("state", "N/A")
+            state = data.get("state", "N/A")
             logger.info(f"✅ Entity {entity_id} EXISTS with state='{state}'")
         else:
             error = data.get("error", "No error message")
@@ -264,7 +264,7 @@ class TestInputNumberCRUD:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            attrs = state_data.get("data", {}).get("attributes", {})
+            attrs = state_data.get("attributes", {})
             assert attrs.get("min") == 0, f"min mismatch: {attrs}"
             assert attrs.get("max") == 100, f"max mismatch: {attrs}"
             assert attrs.get("step") == 5, f"step mismatch: {attrs}"
@@ -369,7 +369,7 @@ class TestInputSelectCRUD:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            attrs = state_data.get("data", {}).get("attributes", {})
+            attrs = state_data.get("attributes", {})
             state_options = attrs.get("options", [])
             logger.info(f"Input select options: {state_options}")
             for opt in options:
@@ -771,7 +771,7 @@ class TestCounterCRUD:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            state_value = state_data.get("data", {}).get("state")
+            state_value = state_data.get("state")
             logger.info(f"Counter initial state: {state_value}")
 
         # INCREMENT counter
@@ -940,9 +940,8 @@ class TestScheduleCRUD:
         async def check_schedule_exists():
             result = await mcp_client.call_tool("ha_get_state", {"entity_id": entity_id})
             data = parse_mcp_result(result)
-            # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-            if 'data' in data and data['data'] is not None:
-                state = data.get("data", {}).get("state")
+                    if 'data' in data and data['data'] is not None:
+                state = data.get("state")
                 return state in ["on", "off"]
             return False
 
@@ -957,9 +956,8 @@ class TestScheduleCRUD:
             {"entity_id": entity_id},
         )
         state_data = parse_mcp_result(state_result)
-        # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-        if 'data' in state_data and state_data['data'] is not None:
-            state_value = state_data.get("data", {}).get("state")
+            if state_data is not None:
+            state_value = state_data.get("state")
             logger.info(f"Schedule state: {state_value}")
 
         # LIST to verify schedule appears
@@ -1037,7 +1035,7 @@ class TestZoneCRUD:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            attrs = state_data.get("data", {}).get("attributes", {})
+            attrs = state_data.get("attributes", {})
             logger.info(f"Zone attributes: {attrs}")
 
         # DELETE
@@ -1117,7 +1115,7 @@ class TestPersonCRUD:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            state_value = state_data.get("data", {}).get("state")
+            state_value = state_data.get("state")
             logger.info(f"Person state: {state_value}")
 
         # DELETE

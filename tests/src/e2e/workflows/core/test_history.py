@@ -35,7 +35,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history for sun.sun")
 
         # Verify response structure - history data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         assert "entities" in inner_data, f"Missing 'entities' in response: {data}"
         assert isinstance(inner_data["entities"], list), (
             f"entities should be a list: {inner_data}"
@@ -79,7 +79,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history with ISO datetime")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         assert "period" in inner_data, f"Missing period info: {data}"
         logger.info(f"Query period: {inner_data.get('period')}")
 
@@ -102,7 +102,7 @@ class TestGetHistory:
             data = parse_mcp_result(result)
 
             # Check nested data for success
-            inner_data = data.get("data", data)
+            inner_data = data
             if inner_data.get("success") or "entities" in inner_data:
                 logger.info(f"Time format '{time_format}' accepted")
             else:
@@ -119,10 +119,7 @@ class TestGetHistory:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            sensors = search_data.get("data", {}).get("results", [])
-        else:
-            sensors = search_data.get("results", [])
+        sensors = search_data.get("results", [])
 
         entities = ["sun.sun"]
         if sensors:
@@ -140,7 +137,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history for multiple entities")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         assert "entities" in inner_data, f"Missing 'entities': {data}"
         # Should have results for each entity
         logger.info(f"Retrieved history for {len(inner_data['entities'])} entities")
@@ -161,7 +158,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history with limit")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         if inner_data.get("entities"):
             entity_history = inner_data["entities"][0]
             states = entity_history.get("states", [])
@@ -192,7 +189,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history with minimal_response")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         # Minimal response should have fewer attributes
         if inner_data.get("entities") and inner_data["entities"][0].get("states"):
             first_state = inner_data["entities"][0]["states"][0]
@@ -215,7 +212,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history with full attributes")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         if inner_data.get("entities") and inner_data["entities"][0].get("states"):
             first_state = inner_data["entities"][0]["states"][0]
             logger.info(f"Full response state fields: {list(first_state.keys())}")
@@ -238,7 +235,7 @@ class TestGetHistory:
         data = parse_mcp_result(result)
 
         # History data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         # Should succeed but return empty history
         if inner_data.get("success") or "entities" in inner_data:
             if inner_data.get("entities"):
@@ -264,7 +261,7 @@ class TestGetHistory:
         data = parse_mcp_result(result)
 
         # History data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         if inner_data.get("success") or "entities" in inner_data:
             logger.info(f"Comma-separated entities accepted: {len(inner_data.get('entities', []))} entities")
         else:
@@ -291,7 +288,7 @@ class TestGetHistory:
         data = assert_mcp_success(result, "Get history with timestamps")
 
         # History data is nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         assert "entities" in inner_data, f"Missing 'entities' in response: {data}"
         assert len(inner_data["entities"]) > 0, "No entities in response"
 
@@ -355,10 +352,7 @@ class TestGetStatistics:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            sensors = search_data.get("data", {}).get("results", [])
-        else:
-            sensors = search_data.get("results", [])
+        sensors = search_data.get("results", [])
 
         # Try to find a numeric sensor
         test_sensor = None
@@ -375,10 +369,7 @@ class TestGetStatistics:
                 {"query": "", "domain_filter": "sensor", "limit": 5},
             )
             search_data = parse_mcp_result(search_result)
-            if "data" in search_data:
-                sensors = search_data.get("data", {}).get("results", [])
-            else:
-                sensors = search_data.get("results", [])
+            sensors = search_data.get("results", [])
             if sensors:
                 test_sensor = sensors[0].get("entity_id")
 
@@ -399,7 +390,7 @@ class TestGetStatistics:
         data = parse_mcp_result(result)
 
         # Statistics data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         if inner_data.get("success") or "entities" in inner_data:
             assert "entities" in inner_data, f"Missing 'entities': {data}"
             logger.info(f"Statistics retrieved for {len(inner_data.get('entities', []))} entities")
@@ -427,10 +418,7 @@ class TestGetStatistics:
             {"query": "", "domain_filter": "sensor", "limit": 1},
         )
         search_data = parse_mcp_result(search_result)
-        if "data" in search_data:
-            sensors = search_data.get("data", {}).get("results", [])
-        else:
-            sensors = search_data.get("results", [])
+        sensors = search_data.get("results", [])
 
         if not sensors:
             pytest.skip("No sensors available for test")
@@ -452,7 +440,7 @@ class TestGetStatistics:
             data = parse_mcp_result(result)
 
             # Statistics data may be nested in 'data' key
-            inner_data = data.get("data", data)
+            inner_data = data
             if inner_data.get("success") or "entities" in inner_data:
                 logger.info(f"Period '{period}' accepted")
             else:
@@ -469,10 +457,7 @@ class TestGetStatistics:
             {"query": "", "domain_filter": "sensor", "limit": 1},
         )
         search_data = parse_mcp_result(search_result)
-        if "data" in search_data:
-            sensors = search_data.get("data", {}).get("results", [])
-        else:
-            sensors = search_data.get("results", [])
+        sensors = search_data.get("results", [])
 
         if not sensors:
             pytest.skip("No sensors available for test")
@@ -492,7 +477,7 @@ class TestGetStatistics:
         data = parse_mcp_result(result)
 
         # Statistics data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         if inner_data.get("success") or "entities" in inner_data:
             assert "statistic_types" in inner_data or "entities" in inner_data, (
                 f"Missing expected fields: {data}"
@@ -522,7 +507,7 @@ class TestGetStatistics:
         data = parse_mcp_result(result)
 
         # Statistics data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         # Should return error for invalid period
         has_error = (
             inner_data.get("success") is False
@@ -554,7 +539,7 @@ class TestGetStatistics:
         data = parse_mcp_result(result)
 
         # Statistics data may be nested in 'data' key
-        inner_data = data.get("data", data)
+        inner_data = data
         # May succeed but with warnings or empty data
         if inner_data.get("success") or "entities" in inner_data:
             if inner_data.get("warnings"):
@@ -586,7 +571,7 @@ async def test_get_history_query_params_in_response(mcp_client):
     data = assert_mcp_success(result, "Get history with all params")
 
     # History data is nested in 'data' key
-    inner_data = data.get("data", data)
+    inner_data = data
     # Verify query_params in response
     if "query_params" in inner_data:
         params = inner_data["query_params"]

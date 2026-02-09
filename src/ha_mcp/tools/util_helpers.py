@@ -180,4 +180,5 @@ async def add_timezone_metadata(client: Any, data: dict[str, Any]) -> dict[str, 
         tz = config.get("time_zone", "UTC")
     except Exception:
         tz = "UTC"
-    return {"data": data, "_tz": tz}
+    data["_tz"] = tz
+    return data

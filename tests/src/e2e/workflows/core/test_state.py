@@ -28,8 +28,8 @@ async def test_get_state_known_entity(mcp_client):
     data = assert_mcp_success(result, "Get sun.sun state")
 
     # Verify response structure
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     assert "state" in state_data, f"Missing 'state' in data: {state_data}"
     assert state_data["state"] in ["above_horizon", "below_horizon"], (
@@ -63,8 +63,8 @@ async def test_get_state_light_entity(mcp_client, test_light_entity):
     data = assert_mcp_success(result, f"Get {test_light_entity} state")
 
     # Verify response structure
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     assert "state" in state_data, f"Missing 'state' in data: {state_data}"
     assert state_data["state"] in ["on", "off", "unavailable", "unknown"], (
@@ -99,7 +99,7 @@ async def test_get_state_nonexistent_entity(mcp_client):
     data = parse_mcp_result(result)
 
     # State data may be nested in 'data' key
-    inner_data = data.get("data", data)
+    inner_data = data
     # Should return error response
     has_error = (
         inner_data.get("success") is False
@@ -126,11 +126,7 @@ async def test_get_state_sensor_with_numeric_value(mcp_client):
 
     search_data = parse_mcp_result(search_result)
 
-    # Get results from nested structure
-    if "data" in search_data:
-        results = search_data.get("data", {}).get("results", [])
-    else:
-        results = search_data.get("results", [])
+    results = search_data.get("results", [])
 
     if not results:
         pytest.skip("No sensor entities available for testing")
@@ -147,8 +143,8 @@ async def test_get_state_sensor_with_numeric_value(mcp_client):
     data = assert_mcp_success(result, f"Get {sensor_entity} state")
 
     # Verify response structure
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     assert "state" in state_data, f"Missing 'state' in data: {state_data}"
     assert "attributes" in state_data, f"Missing 'attributes': {state_data}"
@@ -172,11 +168,7 @@ async def test_get_state_automation_entity(mcp_client):
 
     search_data = parse_mcp_result(search_result)
 
-    # Get results from nested structure
-    if "data" in search_data:
-        results = search_data.get("data", {}).get("results", [])
-    else:
-        results = search_data.get("results", [])
+    results = search_data.get("results", [])
 
     if not results:
         pytest.skip("No automation entities available for testing")
@@ -192,8 +184,8 @@ async def test_get_state_automation_entity(mcp_client):
     data = assert_mcp_success(result, f"Get {automation_entity} state")
 
     # Verify response structure
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     # Automation state should be on or off
     assert state_data["state"] in ["on", "off", "unavailable"], (
@@ -223,11 +215,7 @@ async def test_get_state_binary_sensor(mcp_client):
 
     search_data = parse_mcp_result(search_result)
 
-    # Get results from nested structure
-    if "data" in search_data:
-        results = search_data.get("data", {}).get("results", [])
-    else:
-        results = search_data.get("results", [])
+    results = search_data.get("results", [])
 
     if not results:
         pytest.skip("No binary_sensor entities available for testing")
@@ -243,8 +231,8 @@ async def test_get_state_binary_sensor(mcp_client):
     data = assert_mcp_success(result, f"Get {binary_sensor_entity} state")
 
     # Verify response structure
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     # Binary sensor state should be on or off
     assert state_data["state"] in ["on", "off", "unavailable", "unknown"], (
@@ -271,8 +259,8 @@ async def test_get_state_response_includes_entity_id(mcp_client):
     data = assert_mcp_success(result, "Get state response structure")
 
     # Verify response structure includes entity_id
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     assert "entity_id" in state_data, f"Missing 'entity_id' in data: {state_data}"
     assert state_data["entity_id"] == "sun.sun", (
@@ -295,8 +283,8 @@ async def test_get_state_timestamps(mcp_client):
 
     data = assert_mcp_success(result, "Get state timestamps")
 
-    assert "data" in data, f"Missing 'data' in response: {data}"
-    state_data = data["data"]
+    
+    state_data = data
 
     # Verify timestamp fields exist
     if "last_changed" in state_data:

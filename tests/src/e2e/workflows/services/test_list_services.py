@@ -308,11 +308,7 @@ async def test_service_discovery_integration(mcp_client):
     )
     search_data = parse_mcp_result(search_result)
 
-    # Handle nested data structure
-    if "data" in search_data:
-        results = search_data.get("data", {}).get("results", [])
-    else:
-        results = search_data.get("results", [])
+    results = search_data.get("results", [])
 
     if not results:
         logger.info("No light entities available, skipping call test")
@@ -328,7 +324,7 @@ async def test_service_discovery_integration(mcp_client):
         {"entity_id": test_light},
     )
     state_data = parse_mcp_result(state_result)
-    current_state = state_data.get("data", {}).get("state", "unknown")
+    current_state = state_data.get("state", "unknown")
     logger.info(f"Current light state: {current_state}")
 
     # Step 4: Call discovered service

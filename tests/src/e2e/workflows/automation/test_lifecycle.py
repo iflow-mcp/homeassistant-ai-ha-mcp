@@ -45,11 +45,7 @@ class TestAutomationLifecycle:
 
         search_data = parse_mcp_result(search_result)
 
-        # Handle nested data structure
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if not results:
             pytest.skip("No light entities available for testing")
@@ -83,11 +79,7 @@ class TestAutomationLifecycle:
 
         search_data = parse_mcp_result(search_result)
 
-        # Handle nested data structure
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if not results:
             # If no binary sensors, use a light entity as fallback
@@ -789,16 +781,8 @@ async def test_automation_search_and_discovery(mcp_client):
 
     search_data = parse_mcp_result(search_result)
 
-    # Handle different response formats
-    if "data" in search_data:
-        # Success is nested in data
-        data_section = search_data.get("data", {})
-        assert data_section.get("success"), f"Automation search failed: {search_data}"
-        results = data_section.get("results", [])
-    else:
-        # Success is at top level
-        assert search_data.get("success"), f"Automation search failed: {search_data}"
-        results = search_data.get("results", [])
+    assert search_data.get("success"), f"Automation search failed: {search_data}"
+    results = search_data.get("results", [])
 
     logger.info(f"🔍 Found {len(results)} automations")
 
@@ -824,10 +808,7 @@ async def test_automation_search_and_discovery(mcp_client):
         pattern_data = parse_mcp_result(pattern_result)
 
         # Handle nested data structure if present
-        if "data" in pattern_data:
-            results = pattern_data.get("data", {}).get("results", [])
-        else:
-            results = pattern_data.get("results", [])
+        results = pattern_data.get("results", [])
 
         logger.info(f"🔍 Pattern '{pattern}' search: {len(results)} results")
 
@@ -853,11 +834,7 @@ async def test_automation_with_choose_block(mcp_client):
     )
     search_data = parse_mcp_result(search_result)
     
-    # Handle nested data structure
-    if "data" in search_data:
-        entities = search_data.get("data", {}).get("results", [])
-    else:
-        entities = search_data.get("results", [])
+    entities = search_data.get("results", [])
     
     assert len(entities) > 0, "No light entities found for testing"
     light_entity = entities[0]["entity_id"]

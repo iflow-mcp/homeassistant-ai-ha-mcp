@@ -63,9 +63,7 @@ class TestEntityRename:
             "ha_get_state", {"entity_id": original_entity_id}
         )
         state_data = parse_mcp_result(state_result)
-        assert "data" in state_data and state_data["data"].get(
-            "state"
-        ), f"Original entity not found: {state_data}"
+        assert state_data.get("state"), f"Original entity not found: {state_data}"
         logger.info(f"Verified original entity exists: {original_entity_id}")
 
         # 3. RENAME: Change entity_id
@@ -90,9 +88,7 @@ class TestEntityRename:
             "ha_get_state", {"entity_id": new_entity_id}
         )
         new_state_data = parse_mcp_result(new_state_result)
-        assert "data" in new_state_data and new_state_data["data"].get(
-            "state"
-        ), f"New entity not accessible: {new_state_data}"
+        assert new_state_data.get("state"), f"New entity not accessible: {new_state_data}"
         logger.info(f"Verified new entity exists: {new_entity_id}")
 
         # 5. VERIFY: Old entity_id no longer exists
@@ -102,9 +98,8 @@ class TestEntityRename:
         old_state_data = parse_mcp_result(old_state_result)
         # Should fail or return empty/unavailable
         old_exists = (
-            "data" in old_state_data
-            and old_state_data["data"].get("state")
-            and old_state_data["data"]["state"] != "unavailable"
+            old_state_data.get("state")
+            and old_state_data["state"] != "unavailable"
         )
         assert not old_exists, f"Old entity should not exist: {old_state_data}"
         logger.info(f"Verified old entity no longer exists: {original_entity_id}")
@@ -168,7 +163,7 @@ class TestEntityRename:
             "ha_get_state", {"entity_id": new_entity_id}
         )
         state_data = parse_mcp_result(state_result)
-        assert "data" in state_data, f"Failed to get new entity state: {state_data}"
+        assert state_data is not None, f"Failed to get new entity state: {state_data}"
 
         # Note: The friendly_name might be set in registry, actual display may vary
         logger.info(f"New entity state: {state_data}")
@@ -509,7 +504,7 @@ class TestRenameEntityAndDevice:
             "ha_get_state", {"entity_id": new_entity_id}
         )
         state_data = parse_mcp_result(state_result)
-        assert "data" in state_data, f"New entity not found: {state_data}"
+        assert state_data is not None, f"New entity not found: {state_data}"
 
         # 4. CLEANUP
         delete_result = await mcp_client.call_tool(

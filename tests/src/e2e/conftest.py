@@ -420,12 +420,11 @@ async def test_light_entity(mcp_client) -> str:
     # Parse search results
     search_data = parse_mcp_result(search_result)
 
-    data = search_data.get("data", {})
-    if not data.get("success") or not data.get("results"):
+    if not search_data.get("success") or not search_data.get("results"):
         pytest.skip("No light entities available for testing")
 
     # Find a light that's currently off (preferred for testing)
-    for entity in data["results"]:
+    for entity in search_data["results"]:
         entity_id = entity["entity_id"]
 
         # Get current state
@@ -434,12 +433,12 @@ async def test_light_entity(mcp_client) -> str:
         )
         state_data = parse_mcp_result(state_result)
 
-        if state_data.get("data", {}).get("state") == "off":
+        if state_data.get("state") == "off":
             logger.info(f"🔍 Using test light: {entity_id} (currently off)")
             return entity_id
 
     # If no off lights, use the first available
-    entity_id = data["results"][0]["entity_id"]
+    entity_id = search_data["results"][0]["entity_id"]
     logger.info(f"🔍 Using test light: {entity_id} (may be on)")
     return entity_id
 
@@ -569,7 +568,7 @@ async def wait_for_state_change():
             )
             state_data = parse_mcp_result(state_result)
 
-            current_state = state_data.get("data", {}).get("state")
+            current_state = state_data.get("state")
             if current_state == expected_state:
                 logger.info(f"✅ {entity_id} reached state '{expected_state}'")
                 return True

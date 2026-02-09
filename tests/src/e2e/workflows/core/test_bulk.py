@@ -69,7 +69,7 @@ class TestBulkControl:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            current_state = state_data.get("data", {}).get("state")
+            current_state = state_data.get("state")
             logger.info(f"Light state after bulk turn_on: {current_state}")
             assert current_state == "on", f"Light should be on: {current_state}"
 
@@ -103,7 +103,7 @@ class TestBulkControl:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            current_state = state_data.get("data", {}).get("state")
+            current_state = state_data.get("state")
             logger.info(f"Light state after bulk turn_off: {current_state}")
             assert current_state == "off", f"Light should be off: {current_state}"
 
@@ -117,7 +117,7 @@ class TestBulkControl:
             {"entity_id": test_light_entity},
         )
         initial_data = parse_mcp_result(initial_result)
-        initial_state = initial_data.get("data", {}).get("state", "unknown")
+        initial_state = initial_data.get("state", "unknown")
         logger.info(f"Initial state: {initial_state}")
 
         operations = create_operations([test_light_entity], "toggle")
@@ -136,7 +136,7 @@ class TestBulkControl:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            new_state = state_data.get("data", {}).get("state")
+            new_state = state_data.get("state")
             logger.info(f"State after toggle: {new_state}")
             if initial_state == "on":
                 assert new_state == "off", f"Should toggle to off: {new_state}"
@@ -154,10 +154,7 @@ class TestBulkControl:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if len(results) < 2:
             pytest.skip("Need at least 2 lights for multi-entity bulk test")
@@ -215,7 +212,7 @@ class TestBulkControl:
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            attrs = state_data.get("data", {}).get("attributes", {})
+            attrs = state_data.get("attributes", {})
             if "brightness" in attrs:
                 brightness = attrs.get("brightness", 0)
                 logger.info(f"Brightness after bulk set: {brightness}")
@@ -272,20 +269,14 @@ class TestBulkControl:
             {"query": "", "domain_filter": "light", "limit": 2},
         )
         light_data = parse_mcp_result(light_result)
-        if "data" in light_data:
-            light_results = light_data.get("data", {}).get("results", [])
-        else:
-            light_results = light_data.get("results", [])
+        light_results = light_data.get("results", [])
 
         switch_result = await mcp_client.call_tool(
             "ha_search_entities",
             {"query": "", "domain_filter": "switch", "limit": 2},
         )
         switch_data = parse_mcp_result(switch_result)
-        if "data" in switch_data:
-            switch_results = switch_data.get("data", {}).get("results", [])
-        else:
-            switch_results = switch_data.get("results", [])
+        switch_results = switch_data.get("results", [])
 
         entities = []
         if light_results:
@@ -344,10 +335,7 @@ class TestBulkControl:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if len(results) < 2:
             pytest.skip("Need at least 2 lights for parallel test")
@@ -379,10 +367,7 @@ class TestBulkControl:
         )
         search_data = parse_mcp_result(search_result)
 
-        if "data" in search_data:
-            results = search_data.get("data", {}).get("results", [])
-        else:
-            results = search_data.get("results", [])
+        results = search_data.get("results", [])
 
         if len(results) < 2:
             pytest.skip("Need at least 2 lights for sequential test")
@@ -462,7 +447,7 @@ async def test_bulk_control_with_input_booleans(mcp_client, cleanup_tracker):
         )
         state_data = parse_mcp_result(state_result)
         if state_data.get("success"):
-            state = state_data.get("data", {}).get("state")
+            state = state_data.get("state")
             logger.info(f"{entity_id} state: {state}")
             assert state == "on", f"{entity_id} should be on: {state}"
 

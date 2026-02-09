@@ -397,7 +397,7 @@ async def reset_entity_states(mcp_client, entity_ids: list[str]) -> dict[str, bo
                 state_data = parse_mcp_result(state_result)
 
                 if state_data.get("success"):
-                    attributes = state_data.get("data", {}).get("attributes", {})
+                    attributes = state_data.get("attributes", {})
                     min_value = attributes.get("min", 0)
 
                     result = await mcp_client.call_tool(
@@ -470,7 +470,7 @@ class TestEnvironmentManager:
             state_data = parse_mcp_result(state_result)
 
             if state_data.get("success"):
-                self.initial_states[entity_id] = state_data.get("data", {}).get("state")
+                self.initial_states[entity_id] = state_data.get("state")
                 logger.debug(
                     f"📸 Captured initial state for {entity_id}: {self.initial_states[entity_id]}"
                 )

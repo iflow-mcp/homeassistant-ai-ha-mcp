@@ -128,7 +128,7 @@ class TestEvalTemplate:
             {"entity_id": "sun.sun"},
         )
         state_data = parse_mcp_result(state_result)
-        current_state = state_data.get("data", {}).get("state", "unknown")
+        current_state = state_data.get("state", "unknown")
 
         # Now test is_state with that value
         result = await mcp_client.call_tool(

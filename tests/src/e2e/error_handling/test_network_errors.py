@@ -85,8 +85,7 @@ class TestErrorHandling:
                 )
             else:
                 # If it "succeeds", should indicate entity not found
-                data = state_data.get("data", {})
-                if not data or data.get("state") in ["unknown", "unavailable", None]:
+                if not state_data or state_data.get("state") in ["unknown", "unavailable", None]:
                     logger.info(
                         f"  ✅ Correctly returned 'not found' for '{entity_id}'"
                     )
@@ -148,7 +147,7 @@ class TestErrorHandling:
         )
 
         search_data = parse_mcp_result(search_result)
-        if search_data.get("data", {}).get("success") and search_data.get(
+        if search_data.get("success") and search_data.get(
             "data", {}
         ).get("results"):
             # Call service without entity_id to test parameter validation
@@ -187,8 +186,8 @@ class TestErrorHandling:
         )
 
         empty_data = parse_mcp_result(empty_result)
-        if empty_data.get("data", {}).get("success"):
-            results = empty_data.get("data", {}).get("results", [])
+        if empty_data.get("success"):
+            results = empty_data.get("results", [])
             logger.info(f"  ✅ Empty query returned {len(results)} results")
         else:
             logger.info(
@@ -203,8 +202,8 @@ class TestErrorHandling:
         )
 
         long_data = parse_mcp_result(long_result)
-        if long_data.get("data", {}).get("success"):
-            results = long_data.get("data", {}).get("results", [])
+        if long_data.get("success"):
+            results = long_data.get("results", [])
             logger.info(
                 f"  ✅ Long query handled gracefully, returned {len(results)} results"
             )
@@ -230,7 +229,7 @@ class TestErrorHandling:
 
             special_data = parse_mcp_result(special_result)
             status = (
-                "succeeded" if special_data.get("data", {}).get("success") else "failed"
+                "succeeded" if special_data.get("success") else "failed"
             )
             logger.info(f"  Query '{query}': {status}")
 
@@ -244,8 +243,8 @@ class TestErrorHandling:
             )
 
             limit_data = parse_mcp_result(limit_result)
-            if limit_data.get("data", {}).get("success"):
-                results = limit_data.get("data", {}).get("results", [])
+            if limit_data.get("success"):
+                results = limit_data.get("results", [])
                 logger.info(f"  Limit {limit}: returned {len(results)} results")
             else:
                 logger.info(
@@ -336,10 +335,10 @@ class TestErrorHandling:
 
         search_data = parse_mcp_result(search_result)
         valid_entities = []
-        if search_data.get("data", {}).get("success") and search_data.get(
+        if search_data.get("success") and search_data.get(
             "data", {}
         ).get("results"):
-            valid_entities = [search_data["data"]["results"][0]["entity_id"]]
+            valid_entities = [search_data["results"][0]["entity_id"]]
 
         mixed_entities = valid_entities + ["nonexistent.entity", "invalid.test"]
 
@@ -561,13 +560,13 @@ class TestErrorHandling:
         )
 
         search_data = parse_mcp_result(search_result)
-        if not search_data.get("data", {}).get("success") or not search_data.get(
+        if not search_data.get("success") or not search_data.get(
             "data", {}
         ).get("results"):
             logger.warning("⚠️ No entities found for concurrent operation test")
             return
 
-        entities = search_data["data"]["results"][:3]
+        entities = search_data["results"][:3]
 
         # 1. CONCURRENT INDIVIDUAL OPERATIONS: Multiple simultaneous service calls
         logger.info("🔄 Testing concurrent individual operations...")

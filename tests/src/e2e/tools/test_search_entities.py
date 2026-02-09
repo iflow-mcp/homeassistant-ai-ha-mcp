@@ -24,7 +24,7 @@ async def test_search_entities_basic_query(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Basic entity search")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert "results" in data
@@ -48,7 +48,7 @@ async def test_search_entities_empty_query_with_domain_filter(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Empty query with domain_filter=light")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert data.get("search_type") == "domain_listing", \
@@ -81,7 +81,7 @@ async def test_search_entities_whitespace_query_with_domain_filter(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Whitespace query with domain_filter")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert data.get("search_type") == "domain_listing"
@@ -101,7 +101,7 @@ async def test_search_entities_domain_filter_with_query(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Domain filter with query")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     # When there's a query, it should use fuzzy search
@@ -127,7 +127,7 @@ async def test_search_entities_group_by_domain(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Group by domain")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert "by_domain" in data
@@ -151,7 +151,7 @@ async def test_search_entities_nonexistent_domain(mcp_client):
     )
     raw_data = assert_mcp_success(result, "Nonexistent domain")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert data.get("total_matches") == 0
@@ -172,7 +172,7 @@ async def test_search_entities_limit_respected(mcp_client):
     )
     raw_data_all = assert_mcp_success(result_all, "Get all lights")
     # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-    data_all = raw_data_all.get("data", raw_data_all)
+    data_all = raw_data_all
     total_lights = data_all.get("total_matches", 0)
 
     if total_lights <= 2:
@@ -184,7 +184,7 @@ async def test_search_entities_limit_respected(mcp_client):
         {"query": "", "domain_filter": "light", "limit": 2},
     )
     raw_data_limited = assert_mcp_success(result_limited, "Limited lights")
-    data_limited = raw_data_limited.get("data", raw_data_limited)
+    data_limited = raw_data_limited
 
     assert len(data_limited.get("results", [])) == 2, "Expected exactly 2 results with limit=2"
     # total_matches should still show the actual count
@@ -210,7 +210,7 @@ async def test_search_entities_multiple_domains(mcp_client):
         )
         raw_data = parse_mcp_result(result)
         # Tool returns {"data": {...}, "metadata": {...}} structure via add_timezone_metadata
-        data = raw_data.get("data", raw_data)
+        data = raw_data
 
         if data.get("success"):
             count = len(data.get("results", []))
@@ -247,7 +247,7 @@ async def test_search_entities_successful_fuzzy_search_no_warning(mcp_client):
         {"query": "light", "limit": 5},
     )
     raw_data = assert_mcp_success(result, "Fuzzy search success")
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     assert data.get("success") is True
     assert data.get("search_type") == "fuzzy_search"
@@ -274,7 +274,7 @@ async def test_search_entities_response_structure_issue_214(mcp_client):
         {"query": "light", "limit": 5},
     )
     raw_data = assert_mcp_success(result, "Response structure check")
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     # Verify required fields
     assert "success" in data, "Response must include 'success' field"
@@ -305,7 +305,7 @@ async def test_search_entities_fallback_fields_when_present(mcp_client):
         {"query": "light", "limit": 5},
     )
     raw_data = assert_mcp_success(result, "Fallback field types")
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     # If warning is present, it should be a string
     if "warning" in data and data["warning"] is not None:
@@ -336,7 +336,7 @@ async def test_search_entities_truncation_indicator(mcp_client):
         {"query": "sensor", "limit": 3},
     )
     raw_data = assert_mcp_success(result, "Search with small limit")
-    data = raw_data.get("data", raw_data)
+    data = raw_data
 
     # Verify is_truncated field exists
     assert "is_truncated" in data, "Response must include is_truncated field"

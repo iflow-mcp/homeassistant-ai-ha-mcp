@@ -49,9 +49,8 @@ async def wait_for_entity_state(
             )
             state_data = parse_mcp_result(state_result)
 
-            # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-            if 'data' in state_data and state_data['data'] is not None:
-                current_state = state_data.get("data", {}).get("state")
+            if state_data is not None:
+                current_state = state_data.get("state")
                 logger.debug(f"🔍 {entity_id} current state: {current_state}")
 
                 if current_state == expected_state:
@@ -107,9 +106,8 @@ async def wait_for_entity_attribute(
             )
             state_data = parse_mcp_result(state_result)
 
-            # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-            if 'data' in state_data and state_data['data'] is not None:
-                attributes = state_data.get("data", {}).get("attributes", {})
+            if state_data is not None:
+                attributes = state_data.get("attributes", {})
                 current_value = attributes.get(attribute_name)
 
                 logger.debug(
@@ -288,8 +286,7 @@ async def wait_for_logbook_entry(
 
             logbook_data = parse_mcp_result(logbook_result)
 
-            # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-            if 'data' in logbook_data and logbook_data['data'] is not None:
+            if logbook_data is not None:
                 entries = logbook_data.get("entries", [])
 
                 for entry in entries:
@@ -375,12 +372,11 @@ async def wait_for_state_change(
         )
         initial_data = parse_mcp_result(initial_result)
 
-        # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-        if 'data' not in initial_data or initial_data['data'] is None:
+        if initial_data is None:
             logger.warning(f"⚠️ Could not get initial state for {entity_id}")
             return None
 
-        initial_state = initial_data.get("data", {}).get("state")
+        initial_state = initial_data.get("state")
         logger.info(
             f"⏳ Waiting for {entity_id} to change from '{initial_state}' (timeout: {timeout}s)"
         )
@@ -398,9 +394,8 @@ async def wait_for_state_change(
             )
             state_data = parse_mcp_result(state_result)
 
-            # Check if 'data' key exists (not 'success' key which doesn't exist in parse_mcp_result)
-            if 'data' in state_data and state_data['data'] is not None:
-                current_state = state_data.get("data", {}).get("state")
+            if state_data is not None:
+                current_state = state_data.get("state")
 
                 if current_state != initial_state:
                     elapsed = time.time() - start_time

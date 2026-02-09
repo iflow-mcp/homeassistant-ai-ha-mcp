@@ -156,7 +156,7 @@ async def verify_script_exists_and_registered(
             )
             search_data = enhanced_parse_mcp_result(search_result)
             search_results = (
-                search_data.get("data", {}).get("results", [])
+                search_data.get("results", [])
                 if search_data.get("success")
                 else []
             )
@@ -315,7 +315,7 @@ class TestScriptOrchestration:
                 mcp_client, script_entity, timeout=10
             )  # Increased from 5s to 10s
             if state_data.get("success"):  # Check if state is accessible
-                script_state = state_data.get("data", {}).get("state", "N/A")
+                script_state = state_data.get("state", "N/A")
                 logger.info(f"✅ Script state accessible: {script_state}")
             else:
                 logger.info(
@@ -434,7 +434,7 @@ class TestScriptOrchestration:
             initial_state_data = await mcp.call_tool_success(
                 "ha_get_state", {"entity_id": test_light_entity}
             )
-            initial_state = initial_state_data.get("data", {}).get("state", "unknown")
+            initial_state = initial_state_data.get("state", "unknown")
             logger.info(f"💡 Initial light state: {initial_state}")
 
             # Execute the script
@@ -451,7 +451,7 @@ class TestScriptOrchestration:
             final_state_data = await mcp.call_tool_success(
                 "ha_get_state", {"entity_id": test_light_entity}
             )
-            final_state = final_state_data.get("data", {}).get("state", "unknown")
+            final_state = final_state_data.get("state", "unknown")
             logger.info(f"💡 Final light state: {final_state}")
 
             # 4. CLEANUP: Delete script
@@ -549,7 +549,7 @@ class TestScriptOrchestration:
 
             # Check for template syntax in first step
             first_step = sequence[0]
-            message_template = first_step.get("data", {}).get("message", "")
+            message_template = first_step.get("message", "")
             assert "{{" in message_template and "}}" in message_template, (
                 f"Template syntax missing: {message_template}"
             )
@@ -585,7 +585,7 @@ class TestScriptOrchestration:
                 mcp_client, script_entity, timeout=8
             )  # Increased from 3s to 8s
             if state_data.get("success"):
-                script_state = state_data.get("data", {}).get("state", "off")
+                script_state = state_data.get("state", "off")
                 logger.info(f"🔄 Script execution state: {script_state}")
 
             # 4. CLEANUP: Delete script
@@ -1089,9 +1089,8 @@ async def test_script_search_and_discovery(mcp_client):
                 {"query": "script", "domain_filter": "script", "limit": 10},
             )
 
-            # Handle nested data structure
-            data = (
-                search_data.get("data", {}) if search_data.get("data") else search_data
+                        data = (
+                search_data
             )
 
             if data.get("success") and data.get("results"):
@@ -1141,9 +1140,7 @@ async def test_script_search_and_discovery(mcp_client):
                     )
 
                     specific_data = (
-                        specific_search_data.get("data", {})
-                        if specific_search_data.get("data")
-                        else specific_search_data
+                        specific_search_data
                     )
                     specific_results = specific_data.get("results", [])
                     logger.info(

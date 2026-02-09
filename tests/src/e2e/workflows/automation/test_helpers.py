@@ -51,8 +51,8 @@ async def wait_for_entity_state(
             state_data = parse_mcp_result(state_result)
 
             # Check if we have valid entity data
-            if "data" in state_data and "state" in state_data["data"]:
-                current_state = state_data["data"]["state"]
+            if "state" in state_data:
+                current_state = state_data["state"]
                 if expected_state is None or current_state == expected_state:
                     logger.debug(
                         f"✅ Entity {entity_id} found on attempt {attempt + 1} (state: {current_state})"
@@ -88,7 +88,7 @@ def assert_state_response_success(data, operation_description="state operation")
         assert False, (
             f"{operation_description} failed: {data.get('error', 'Unknown error')}"
         )
-    elif data.get("data", {}).get("entity_id"):
+    elif data.get("entity_id"):
         # Success - has entity data
         return True
     else:
@@ -140,7 +140,7 @@ class TestHelperIntegration:
             f"Helper {helper_entity} was not created or not accessible after retries"
         )
         assert_state_response_success(state_data, "get helper state")
-        initial_state = state_data["data"]["state"]
+        initial_state = state_data["state"]
         assert initial_state in [
             "on",
             "off",
@@ -173,7 +173,7 @@ class TestHelperIntegration:
         assert new_state_data is not None, (
             f"Failed to verify state change to {expected_state}"
         )
-        new_state = new_state_data["data"]["state"]
+        new_state = new_state_data["state"]
         assert new_state == expected_state, (
             f"Toggle failed, expected {expected_state}, got {new_state}"
         )
@@ -203,7 +203,7 @@ class TestHelperIntegration:
             not final_state_data.get("success")
             or "not found" in str(final_state_data).lower()
         )
-        no_data = "data" not in final_state_data or not final_state_data["data"]
+        no_data = not final_state_data.get("entity_id")
         assert has_error or no_data, (
             f"Helper should be deleted but still exists: {final_state_data}"
         )
@@ -252,8 +252,8 @@ class TestHelperIntegration:
         )
         assert_state_response_success(state_data, "get number state")
 
-        initial_value = float(state_data["data"]["state"])
-        attributes = state_data["data"]["attributes"]
+        initial_value = float(state_data["state"])
+        attributes = state_data["attributes"]
 
         # Verify constraints were set correctly (initial value may default to min)
         assert attributes.get("min") == 0, (
@@ -295,7 +295,7 @@ class TestHelperIntegration:
             mcp_client, helper_entity, max_retries=5, delay=0.5, expected_state="75.0"
         )
         assert new_state_data is not None, "Failed to verify value change to 75"
-        new_value = float(new_state_data["data"]["state"])
+        new_value = float(new_state_data["state"])
         assert new_value == 75.0, f"Expected value 75, got {new_value}"
         logger.info(f"✅ Valid value change: {initial_value}% → 75%")
 
@@ -319,10 +319,10 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         max_state_data = parse_mcp_result(max_state_result)
-        assert max_state_data is not None and "data" in max_state_data, (
+        assert max_state_data is not None and "state" in max_state_data, (
             "Failed to get state after setting max value"
         )
-        max_value = float(max_state_data["data"]["state"])
+        max_value = float(max_state_data["state"])
         assert max_value == 100.0, f"Expected max value 100, got {max_value}"
         logger.info("✅ Boundary value test passed: 100% (max)")
 
@@ -348,10 +348,10 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         step_state_data = parse_mcp_result(step_state_result)
-        assert step_state_data is not None and "data" in step_state_data, (
+        assert step_state_data is not None and "state" in step_state_data, (
             "Failed to get state after setting step value"
         )
-        step_value = float(step_state_data["data"]["state"])
+        step_value = float(step_state_data["state"])
         assert step_value == 95.0, f"Expected step value 95, got {step_value}"
         logger.info("✅ Step increment test passed: 95%")
 
@@ -409,8 +409,8 @@ class TestHelperIntegration:
         )
         assert_state_response_success(state_data, "get select state")
 
-        current_option = state_data["data"]["state"]
-        available_options = state_data["data"]["attributes"]["options"]
+        current_option = state_data["state"]
+        available_options = state_data["attributes"]["options"]
 
         assert current_option == "Option 2", (
             f"Expected initial option 'Option 2', got '{current_option}'"
@@ -442,7 +442,7 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         new_state_data = parse_mcp_result(new_state_result)
-        new_option = new_state_data["data"]["state"]
+        new_option = new_state_data["state"]
         assert new_option == "Option 3", f"Expected 'Option 3', got '{new_option}'"
         logger.info("✅ Option selection: Option 2 → Option 3")
 
@@ -464,7 +464,7 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         first_state_data = parse_mcp_result(first_state_result)
-        first_option = first_state_data["data"]["state"]
+        first_option = first_state_data["state"]
         assert first_option == "Option 1", (
             f"Expected first option 'Option 1', got '{first_option}'"
         )
@@ -521,8 +521,8 @@ class TestHelperIntegration:
         )
         assert_state_response_success(state_data, "get text state")
 
-        current_text = state_data["data"]["state"]
-        attributes = state_data["data"]["attributes"]
+        current_text = state_data["state"]
+        attributes = state_data["attributes"]
 
         assert current_text == "Test", (
             f"Expected initial text 'Test', got '{current_text}'"
@@ -555,7 +555,7 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         new_state_data = parse_mcp_result(new_state_result)
-        updated_text = new_state_data["data"]["state"]
+        updated_text = new_state_data["state"]
         assert updated_text == new_text, (
             f"Expected text '{new_text}', got '{updated_text}'"
         )
@@ -581,7 +581,7 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         max_state_data = parse_mcp_result(max_state_result)
-        max_updated_text = max_state_data["data"]["state"]
+        max_updated_text = max_state_data["state"]
         assert max_updated_text == max_text, "Max length text not set correctly"
         assert len(max_updated_text) == 50, (
             f"Expected 50 chars, got {len(max_updated_text)}"
@@ -664,7 +664,7 @@ class TestHelperIntegration:
             )
             assert_state_response_success(state_data, "get datetime state")
 
-            attributes = state_data["data"]["attributes"]
+            attributes = state_data["attributes"]
             # Basic datetime helper verification (mode-specific params may not be supported)
             assert "editable" in attributes, (
                 f"DateTime helper should be editable: {attributes}"
@@ -700,7 +700,7 @@ class TestHelperIntegration:
                 "ha_get_state", {"entity_id": helper_entity}
             )
             new_state_data = parse_mcp_result(new_state_result)
-            new_value = new_state_data["data"]["state"]
+            new_value = new_state_data["state"]
             # Note: Home Assistant might format datetime differently, so we check if it contains key components
             if has_date:
                 assert "2025-12-25" in new_value, (
@@ -764,7 +764,7 @@ class TestHelperIntegration:
         assert_state_response_success(state_data, "get button state")
 
         # Button should have "unknown" state or timestamp as it's stateless
-        current_state = state_data["data"]["state"]
+        current_state = state_data["state"]
         if current_state not in ["unknown", "unavailable"]:
             # Should be a timestamp (ISO format with 'T') or similar format
             assert isinstance(current_state, str), (
@@ -790,7 +790,7 @@ class TestHelperIntegration:
             "ha_get_state", {"entity_id": helper_entity}
         )
         post_press_data = parse_mcp_result(post_press_result)
-        post_press_state = post_press_data["data"]["state"]
+        post_press_state = post_press_data["state"]
 
         # Button state shows timestamp when pressed, or remains stateless
         if post_press_state not in ["unknown", "unavailable"]:
@@ -906,7 +906,7 @@ class TestHelperIntegration:
             )
             if state_data is not None:
                 entity_state = (
-                    state_data["data"]["state"] if "data" in state_data else "unknown"
+                    state_data.get("state", "unknown")
                 )
                 logger.info(f"✅ Verified: {helper_entity} (state: {entity_state})")
             else:
@@ -984,18 +984,10 @@ async def test_helper_search_and_discovery(mcp_client):
 
         search_data = parse_mcp_result(search_result)
         # Handle different response formats - search might return data directly or nested
-        if "data" in search_data and "results" in search_data["data"]:
-            data_section = search_data["data"]
-            assert data_section.get("success", True), (
-                f"Helper search failed for {domain}: {search_data}"
-            )
-            results = data_section.get("results", [])
-        elif "results" in search_data:
-            # Direct results format
-            results = search_data.get("results", [])
-        else:
-            # Fallback - no results found
-            results = []
+        assert search_data.get("success", True), (
+            f"Helper search failed for {domain}: {search_data}"
+        )
+        results = search_data.get("results", [])
         logger.info(f"🔍 Found {len(results)} {domain} helpers")
 
         # If helpers exist, verify their structure

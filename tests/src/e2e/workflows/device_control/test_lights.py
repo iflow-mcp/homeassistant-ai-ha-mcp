@@ -37,9 +37,8 @@ def validate_entity_state(state_data: dict[str, Any], entity_id: str) -> dict[st
         AssertionError: If state data is invalid
     """
     # Check if this is a successful response with entity data
-    if entity_data := state_data.get("data", {}):
-        if "entity_id" in entity_data and "state" in entity_data:
-            return entity_data
+    if "entity_id" in state_data and "state" in state_data:
+        return state_data
 
     # Check for explicit success/error indicators
     if state_data.get("success") is False:
@@ -210,7 +209,7 @@ class TestDeviceControl:
         )
 
         search_data = assert_mcp_success(search_result, "search for lights")
-        data = search_data.get("data", {})
+        data = search_data
 
         light_entities = [entity["entity_id"] for entity in data.get("results", [])]
         if len(light_entities) < 2:
@@ -243,7 +242,7 @@ class TestDeviceControl:
         bulk_data = assert_mcp_success(bulk_result, "bulk light control")
 
         # For bulk_device_control, the data might be nested or direct
-        actual_data = bulk_data.get("data", bulk_data)
+        actual_data = bulk_data
 
         # Verify we have the expected bulk operation fields
         if not any(
@@ -368,7 +367,7 @@ class TestDeviceControl:
             search_data = assert_mcp_success(
                 search_result, "search for climate entities"
             )
-            data = search_data.get("data", {})
+            data = search_data
             if not data.get("results"):
                 pytest.skip("No climate entities available for testing")
         except AssertionError:
@@ -455,7 +454,7 @@ class TestDeviceControl:
 
         try:
             search_data = assert_mcp_success(search_result, "search for cover entities")
-            data = search_data.get("data", {})
+            data = search_data
             if not data.get("results"):
                 pytest.skip("No cover entities available for testing")
         except AssertionError:
@@ -520,7 +519,7 @@ async def test_universal_device_controls(mcp_client: Client) -> None:
 
     try:
         search_data = assert_mcp_success(search_result, "search for switch entities")
-        data = search_data.get("data", {})
+        data = search_data
         if not data.get("results"):
             # Fallback to light entities
             search_result = await mcp_client.call_tool(
@@ -528,7 +527,7 @@ async def test_universal_device_controls(mcp_client: Client) -> None:
                 {"query": "light", "domain_filter": "light", "limit": 1},
             )
             search_data = assert_mcp_success(search_result, "search for light entities")
-            data = search_data.get("data", {})
+            data = search_data
 
         if not data.get("results"):
             pytest.skip("No entities available for universal control testing")
@@ -604,7 +603,7 @@ async def test_device_state_monitoring(mcp_client: Client) -> None:
             search_data = assert_mcp_success(
                 search_result, f"search for {entity_type} entities"
             )
-            data = search_data.get("data", {})
+            data = search_data
             if not data.get("results"):
                 logger.info(f"ℹ️ No {entity_type} entities found for testing")
                 continue

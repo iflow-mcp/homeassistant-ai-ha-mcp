@@ -250,7 +250,7 @@ class TestUpdateManagement:
                     {"query": "update", "domain_filter": "update", "limit": 5},
                 )
 
-                search_data = search_result.get("data", search_result)
+                search_data = search_result
                 results = search_data.get("results", [])
 
                 if not results:

@@ -12,10 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_logbook_data(result_data: dict) -> dict:
-    """Extract logbook data from MCP result, handling nested structure."""
-    # Handle nested data structure from MCP response
-    if "data" in result_data and isinstance(result_data["data"], dict):
-        return result_data["data"]
+    """Extract logbook data from MCP result."""
     return result_data
 
 
