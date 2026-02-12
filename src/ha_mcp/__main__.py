@@ -413,9 +413,9 @@ def main() -> None:
     """Run server via CLI using FastMCP's stdio transport."""
     # Handle --version flag early, before server creation requires config
     if "--version" in sys.argv or "-V" in sys.argv:
-        from importlib.metadata import version
+        from ha_mcp import __version__
 
-        print(f"ha-mcp {version('ha-mcp')}")
+        print(f"ha-mcp {__version__}")
         sys.exit(0)
 
     # Check for smoke test flag
